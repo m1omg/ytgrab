@@ -288,6 +288,8 @@ def clean_error(message, lang=None, login=None):
         if login:
             return t("err_bot_login", lang, browser=COOKIE_BROWSERS.get(login, login))
         return t("err_bot", lang)
+    if _NO_FORMATS.search(message):
+        return t("err_no_formats", lang)
     if "Video unavailable" in message:
         return t("err_unavailable", lang)
     if "is not a valid URL" in message or "Unsupported URL" in message:
@@ -462,6 +464,11 @@ _PREFER_FALLBACK_SECONDS = 30 * 60
 _prefer_fallback_until = 0.0
 
 _BOT_CHECK = re.compile(r"Sign in to confirm|not a bot")
+# Every stream YouTube offered was one yt-dlp couldn't use - a player client
+# that only streams in pieces yt-dlp can't fetch, or a challenge it couldn't
+# solve - so only the storyboard pictures were left. Other clients often still
+# get real streams.
+_NO_FORMATS = re.compile(r"Requested format is not available|No video formats found")
 # Windows' "access is denied" and "used by another process", as yt-dlp words them.
 _FILE_LOCKED = re.compile(r"\[WinError (?:5|32)\]")
 
@@ -472,6 +479,10 @@ def _is_forbidden(exc):
 
 def _is_bot_check(exc):
     return bool(_BOT_CHECK.search(str(exc)))
+
+
+def _no_formats(exc):
+    return bool(_NO_FORMATS.search(str(exc)))
 
 
 # ffmpeg fetches a part itself and says nothing about why it failed, so a
@@ -627,8 +638,9 @@ def _clear_dir(path):
 def _extract(url, opts, download, work_dir=None, stopped=None, setup=None):
     """Run yt-dlp, trying other routes when YouTube stops it.
 
-    Retries only on a bot check or a refused stream - which, for a part
-    ffmpeg fetches, is any ffmpeg failure; anything else, a cancel included,
+    Retries only on a bot check, a refused stream - which, for a part
+    ffmpeg fetches, is any ffmpeg failure - or no usable stream offered at
+    all; anything else, a cancel included,
     ends it at once. `stopped` says whether a cancel cut ffmpeg off, and
     `setup` gets each YoutubeDL before it runs. If every route fails, the
     defaults' error is the one reported - a fallback failing for an unrelated
@@ -656,8 +668,8 @@ def _extract(url, opts, download, work_dir=None, stopped=None, setup=None):
             # A preferred fallback failing says nothing about the defaults, so
             # they still get their turn - some videos only play through them.
             preferred = overrides and first is None
-            if not (_is_forbidden(exc) or _is_bot_check(exc) or _is_ffmpeg_failure(exc)
-                    or preferred):
+            if not (_is_forbidden(exc) or _is_bot_check(exc) or _no_formats(exc)
+                    or _is_ffmpeg_failure(exc) or preferred):
                 if first is None:
                     raise
                 break
@@ -665,7 +677,7 @@ def _extract(url, opts, download, work_dir=None, stopped=None, setup=None):
             continue
         if not overrides:
             _prefer_fallback_until = 0.0
-        elif first is not None and _is_bot_check(first):
+        elif first is not None and (_is_bot_check(first) or _no_formats(first)):
             _prefer_fallback_until = time.monotonic() + _PREFER_FALLBACK_SECONDS
         if download and _links_only(info):
             # Nothing was downloaded: its videos were left as links.

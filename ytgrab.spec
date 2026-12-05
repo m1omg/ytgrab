@@ -225,7 +225,7 @@ if ONEDIR:
         info_plist={
             "NSHighResolutionCapable": True,
             "LSMinimumSystemVersion": "12.0",
-            "CFBundleShortVersionString": "1.7.0",
+            "CFBundleShortVersionString": "1.7.1",
         },
     )
 else:
