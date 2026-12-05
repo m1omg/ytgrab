@@ -242,6 +242,9 @@ STRINGS = {
                           "or try again later."),
         "err_cookies": "Couldn't read the YouTube login from {browser}: {reason}",
         "err_unavailable": "That video is unavailable - it may be private, removed or region locked.",
+        "err_no_formats": ("YouTube didn't offer this video in any form DLPizer can download. "
+                           "YouTube changes this often, and a newer DLPizer usually "
+                           "copes again - update it, or try again later."),
         "err_unsupported": "That link isn't one yt-dlp recognises.",
         "err_no_video": "No downloadable video found at that link.",
         "err_no_output": "yt-dlp finished but produced no output file.",
@@ -507,6 +510,9 @@ STRINGS = {
                           "prihlásení do YouTube, alebo to skúste neskôr."),
         "err_cookies": "Prihlásenie do YouTube sa z prehliadača {browser} nepodarilo načítať: {reason}",
         "err_unavailable": "Toto video nie je dostupné – môže byť súkromné, odstránené alebo blokované vo vašej krajine.",
+        "err_no_formats": ("YouTube neponúkol toto video v žiadnej podobe, ktorú vie DLPizer stiahnuť. "
+                           "YouTube to často mení a novšia verzia DLPizer si s tým "
+                           "zvyčajne znovu poradí – aktualizujte ju alebo to skúste neskôr."),
         "err_unsupported": "Tento odkaz yt-dlp nepozná.",
         "err_no_video": "Na tomto odkaze sa nenašlo žiadne video na stiahnutie.",
         "err_no_output": "yt-dlp skončil, ale nevytvoril žiadny výstupný súbor.",
